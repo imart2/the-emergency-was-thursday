@@ -1,28 +1,32 @@
-"""Write one instant-noodle pack's Yelp review to /output/entry.txt."""
+"""Write the instant noodles' one-line Yelp review to /output/entry.txt."""
 
 import os
 
-LINE = (
-    "★★☆☆☆ He bought me in a 12-pack Monday 'for emergencies'; "
-    "at 2am Thursday, the emergency was Thursday."
-)
+ENTRY = "★★☆☆☆ He bought me in a 12-pack Monday 'for emergencies'; at 2am Thursday, the emergency was Thursday."
 
 
-def validate(line: str) -> str:
-    """Hold the line to the gate: 1-199 characters, one line, not blank."""
-    assert 1 <= len(line) <= 199, "entry must be 1-199 characters"
-    assert "\n" not in line, "entry must be exactly one line"
-    assert line.strip(), "entry must not be only white space"
-    assert line == line.strip(), "entry must not pad the line with spaces"
-    return line
+def validate(text):
+    """Check the entry against the gate rules before writing it.
+
+    The gate requires UTF-8 text of 1-199 characters on a single
+    non-blank line, with no leading or trailing padding spaces.
+    Raising here keeps a malformed review from ever reaching disk.
+    """
+    if not 1 <= len(text) <= 199:
+        raise ValueError("entry must be 1-199 characters")
+    if "\n" in text or "\r" in text:
+        raise ValueError("entry must be a single line")
+    if not text.strip():
+        raise ValueError("entry must not be blank")
+    if text != text.strip():
+        raise ValueError("entry must not have padding spaces")
 
 
-def main() -> None:
-    # The review is the whole entry: the packet rates its owner itself.
-    validate(LINE)
+def main():
+    validate(ENTRY)
     os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as handle:
-        handle.write(LINE + "\n")
+    with open("/output/entry.txt", "w", encoding="utf-8") as f:
+        f.write(ENTRY + "\n")
 
 
 if __name__ == "__main__":
